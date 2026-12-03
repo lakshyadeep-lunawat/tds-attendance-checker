@@ -18,10 +18,12 @@ from pathlib import Path
 IST = timezone(timedelta(hours=5, minutes=30))
 CODE_RE = re.compile(r"meet\.google\.com/([a-z]{3}-[a-z]{4}-[a-z]{3})", re.I)
 
+# Exact 20 verified TDS Workshop, Boot Camp & Course Ideation sessions (1 Oct - 1 Dec 2026)
 SESSIONS = [
     ("2026-10-05", "17:30", "TDS - Course Ideation", "dfp-gvgc-uid"),
-    ("2026-10-10", "20:00", "TDS - Workshop",        "tms-sfnm-yyn"),
-    ("2026-10-11", "18:00", "TDS - Workshop",        "czw-qpbw-rpe"),
+    ("2026-10-08", "20:00", "TDS - Boot camp 1",     "iwg-qwed-dop"),
+    ("2026-10-09", "20:00", "TDS - Boot Camp 2",     "zmd-uwvg-sxd"),
+    ("2026-10-10", "20:00", "TDS - Boot camp 3",     "tms-sfnm-yyn"),
     ("2026-10-12", "17:30", "TDS - Course Ideation", "dfp-gvgc-uid"),
     ("2026-10-17", "20:00", "TDS - Workshop",        "tms-sfnm-yyn"),
     ("2026-10-19", "17:30", "TDS - Course Ideation", "dfp-gvgc-uid"),
@@ -112,8 +114,10 @@ def merge_intervals(intervals):
     return sum((e - s).total_seconds() for s, e in merged) / 60.0
 
 
-def read_db_rows(db_path, tmpdir):
-    tmp_db = Path(tmpdir) / "History.db"
+def read_db_rows(db_path, tmpdir, idx):
+    prof_dir = Path(tmpdir) / f"p{idx}"
+    prof_dir.mkdir(exist_ok=True)
+    tmp_db = prof_dir / "History.db"
     for suffix in ("", "-wal", "-shm"):
         src = Path(str(db_path) + suffix)
         dst = Path(str(tmp_db) + suffix)
@@ -157,8 +161,8 @@ def main():
     visits_by_code = defaultdict(list)
 
     with tempfile.TemporaryDirectory() as tmpdir:
-        for db_path in dbs:
-            for url, vtime, vdur in read_db_rows(db_path, tmpdir):
+        for idx, db_path in enumerate(dbs):
+            for url, vtime, vdur in read_db_rows(db_path, tmpdir, idx):
                 m = CODE_RE.search(url)
                 if not m:
                     continue
